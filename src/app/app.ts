@@ -1,12 +1,28 @@
-import { Component, signal } from '@angular/core';
-import { BindingComponent } from './binding/binding';
+import { Component, OnInit } from '@angular/core';
+import { Router, RouterLink, RouterOutlet } from '@angular/router';
+import { AuthService } from './services/auth.service';
 
 @Component({
   selector: 'app-root',
-  imports: [BindingComponent],
+  standalone: true,
+  imports: [RouterLink, RouterOutlet],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
-export class App {
-  protected readonly title = signal('MonProjet');
+export class App implements OnInit {
+  constructor(
+    public authService: AuthService,
+    private router: Router
+  ) {}
+
+  onLogout() {
+    this.authService.logout();
+  }
+
+  ngOnInit() {
+    this.authService.loadToken();
+    if (!this.authService.getToken() || this.authService.isTokenExpired()) {
+      this.router.navigate(['/login']);
+    }
+  }
 }
